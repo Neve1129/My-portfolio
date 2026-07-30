@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>简历 — Neve</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink-dark: #2c2825;
+      --ink-medium: #5a524a;
+      --ink-light: #8a8078;
+      --ink-faint: #b5ada5;
+      --nav-width: 200px;
+      --safe-margin: 48px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      overflow-x: hidden;
+      width: 100vw;
+      background: #000;
+      color: var(--ink-dark);
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-weight: 300;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Video background */
+    .video-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+    .video-bg video {
+      min-width: 100%;
+      min-height: 100%;
+      width: auto; height: auto;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+    }
+
+    /* ─── Back link ─── */
+    .back-link {
+      position: fixed;
+      top: 2rem;
+      left: 2rem;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .back-link:hover { color: #fff; }
+    .back-link svg {
+      width: 16px; height: 16px;
+      stroke: currentColor; fill: none; stroke-width: 1.5;
+    }
+
+    /* ─── Left Navigation ─── */
+    .side-nav {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--nav-width);
+      height: 100vh;
+      padding: 5rem 2rem 2rem;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* Soft vignette behind navigation text only */
+    .nav-shadow {
+      position: fixed;
+      top: 0; left: 0;
+      width: 320px;
+      height: 80vh;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(0,0,0,0.32) 0%,
+        rgba(0,0,0,0.18) 45%,
+        rgba(0,0,0,0.08) 70%,
+        rgba(0,0,0,0) 100%
+      );
+      filter: blur(25px);
+      z-index: 99;
+      pointer-events: none;
+      transform: translateX(20px);
+    }
+
+    .nav-brand {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 2rem;
+      font-weight: 300;
+      letter-spacing: 0.5em;
+      color: #ffffff;
+      margin-bottom: 3rem;
+      padding-left: 1.2rem;
+      text-transform: uppercase;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .nav-links li a {
+      display: block;
+      padding: 0.6rem 1.2rem;
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      border-left: 1px solid transparent;
+      transition: all 0.35s ease;
+      text-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    .nav-links li a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 0;
+      background-color: rgba(255, 255, 255, 0.6);
+      transition: height 0.35s ease;
+    }
+
+    .nav-links li a:hover { color: #ffffff; }
+    .nav-links li a:hover::before { height: 60%; }
+
+    .nav-links li a.active {
+      color: #ffffff;
+      border-left-color: transparent;
+      position: relative;
+    }
+    .nav-links li a.active::before { height: 80%; }
+
+    .nav-brush {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0;
+      transition: none;
+    }
+    .nav-brush img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+        .nav-brush {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0;
+    }
+    .nav-brush img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+        .nav-number {
+      display: block;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.35);
+      letter-spacing: 0.2em;
+      margin-bottom: 0.15rem;
+      transition: color 0.35s ease;
+    }
+    .nav-links li a.active .nav-number,
+    .nav-links li a:hover .nav-number {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* ─── Page Content ─── */
+    .page-content {
+      margin-left: var(--nav-width);
+      min-height: 100vh;
+      position: relative;
+      z-index: 10;
+    }
+
+    .page-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 5rem 2rem 8rem;
+    }
+
+    /* ─── PaperCard Component (unified for all sections) ─── */
+    .paper-section {
+      position: relative;
+      margin-bottom: 4rem;
+      width: 100%;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .paper-section:last-of-type {
+      margin-bottom: 0;
+    }
+    .paper-section:hover .paper {
+      transform: translateY(-2px);
+    }
+
+    .paper {
+      position: relative;
+      width: 100%;
+      transform: rotate(var(--rot, 0deg));
+      transition: transform 0.4s ease;
+      background-image: url('card.png');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      background-position: center;
+      box-shadow:
+        0 2px 6px rgba(44, 40, 37, 0.08),
+        0 6px 20px rgba(44, 40, 37, 0.08),
+        0 16px 50px rgba(44, 40, 37, 0.12);
+    }
+
+    .paper-content {
+      position: relative;
+      z-index: 2;
+      padding: 48px;
+    }
+
+
+    /* ─── Paper card section ─── */
+    .section-card {
+      position: relative;
+      margin-bottom: 4rem;
+      transform: rotate(var(--rot, 0deg));
+      transition: transform 0.4s ease;
+    }
+    .section-card:last-child {
+      margin-bottom: 0;
+    }
+    .section-card:hover {
+      transform: rotate(0deg) translateY(-2px);
+    }
+
+    /* The card.png background */
+    .section-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: url('card.png');
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      z-index: 0;
+    }
+
+    /* Soft shadow behind card */
+    .section-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      box-shadow:
+        0 2px 6px rgba(44, 40, 37, 0.08),
+        0 6px 20px rgba(44, 40, 37, 0.08),
+        0 16px 50px rgba(44, 40, 37, 0.12);
+      z-index: -1;
+      transform: translateZ(-1px);
+      pointer-events: none;
+    }
+
+    .section-card:nth-child(1)  { --rot: -0.3deg; }
+    .section-card:nth-child(2)  { --rot: 0.4deg; }
+    .section-card:nth-child(3)  { --rot: -0.2deg; }
+    .section-card:nth-child(4)  { --rot: 0.3deg; }
+    .section-card:nth-child(5)  { --rot: -0.4deg; }
+    .section-card:nth-child(6)  { --rot: 0.2deg; }
+
+
+    /* Inner content with safe margins */
+    .card-inner {
+      position: relative;
+      z-index: 2;
+      padding: var(--safe-margin);
+    }
+
+
+    /* ─── About Me content ─── */
+    .about-text {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.9;
+      color: var(--ink-dark);
+      margin-bottom: 1.2rem;
+    }
+    .about-text strong {
+      font-weight: 500;
+      color: var(--ink-dark);
+    }
+    .about-quote {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.8;
+      color: var(--ink-medium);
+      opacity: 0.72;
+      margin-top: 2rem;
+      padding-left: 1.2rem;
+      border-left: 2px solid rgba(160, 180, 200, 0.4);
+    }
+
+    /* ─── Education Section ─── */
+    .edu-intro {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--ink-light);
+      margin-top: 1.5rem;
+      margin-bottom: 2.5rem;
+      font-style: italic;
+    }
+
+    .edu-timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    /* Vertical timeline line */
+    .edu-timeline::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 8px;
+      bottom: 8px;
+      width: 1px;
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(180, 170, 155, 0.25) 10%,
+        rgba(180, 170, 155, 0.25) 90%,
+        transparent
+      );
+    }
+
+    .edu-item {
+      position: relative;
+      margin-bottom: 2.5rem;
+    }
+    .edu-item:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Timeline dot */
+    .edu-dot {
+      position: absolute;
+      left: -2rem;
+      top: 6px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+      border: 2px solid rgba(240, 235, 226, 0.8);
+      box-shadow: 0 0 0 3px rgba(180, 170, 155, 0.1);
+    }
+
+    .edu-school {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--ink-dark);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    .edu-degree {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 300;
+      color: var(--ink-medium);
+      margin-bottom: 0.15rem;
+      letter-spacing: 0.02em;
+    }
+
+    .edu-focus {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--ink-light);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.03em;
+    }
+
+    .edu-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.6rem;
+    }
+
+    .edu-location {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 300;
+      color: var(--ink-faint);
+      letter-spacing: 0.05em;
+    }
+
+    .edu-year {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 300;
+      color: var(--ink-faint);
+      letter-spacing: 0.05em;
+    }
+
+    .edu-desc {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--ink-medium);
+    }
+
+    .section-number {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      color: var(--ink-faint);
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--ink-dark);
+      margin-bottom: 1.8rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid rgba(180, 170, 155, 0.15);
+    }
+
+
+    /* ─── Image placeholder ─── */
+    .image-placeholder {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: rgba(240, 235, 226, 0.5);
+      border: 1px dashed rgba(180, 170, 155, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .image-placeholder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 40%, rgba(210, 190, 170, 0.15), transparent 60%),
+        radial-gradient(ellipse at 70% 60%, rgba(195, 180, 200, 0.1), transparent 50%);
+    }
+    .image-placeholder span {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      color: var(--ink-faint);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── Footer ─── */
+    .page-footer {
+      text-align: center;
+      padding: 3rem 0 1rem;
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* ─── Mobile menu toggle ─── */
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 300;
+      width: 40px;
+      height: 40px;
+      background: var(--paper-white, #faf8f4);
+      border: 1px solid rgba(180, 170, 155, 0.2);
+      border-radius: 4px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(44, 40, 37, 0.1);
+    }
+    .menu-toggle svg {
+      width: 18px; height: 18px;
+      stroke: var(--ink-medium, #5a524a);
+      fill: none; stroke-width: 1.5;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      :root { --nav-width: 0px; }
+
+      .side-nav {
+        transform: translateX(-100%);
+        transition: transform 0.4s ease;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .side-nav.open { transform: translateX(0); }
+
+      .menu-toggle { display: flex; }
+      .page-content { margin-left: 0; }
+
+      .page-wrapper {
+        padding: 5rem 1rem 4rem;
+      }
+
+      .paper-section {
+        margin-bottom: 3rem;
+      }
+
+      .paper-content {
+        padding: calc(var(--safe-margin) * 0.5);
+      }
+
+      .section-title {
+        font-size: 1.4rem;
+        margin-bottom: 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .paper-content {
+        padding: 24px;
+      }
+      .section-title {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Video background -->
+  <div class="video-bg">
+    <video autoplay muted loop playsinline>
+      <source src="background.mov" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- Back to home -->
+  <a href="index.html" class="back-link">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Home
+  </a>
+
+  <!-- Mobile menu toggle -->
+  <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+    <svg viewBox="0 0 24 24">
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+
+  <!-- Left Navigation -->
+  <div class="nav-shadow"></div>
+  <nav class="side-nav" id="sideNav">
+    <div class="nav-brand">Neve</div>
+    <ul class="nav-links">
+      <div class="nav-brush" id="navBrush"><img src="brush-stroke.png" alt=""></div>
+      <li><a href="#about" data-section="about"><span class="nav-number">I</span>About Me</a></li>
+      <li><a href="#projects" data-section="projects"><span class="nav-number">II</span>Projects</a></li>
+      <li><a href="#experience" data-section="experience"><span class="nav-number">III</span>Experience</a></li>
+      <li><a href="#education" data-section="education"><span class="nav-number">IV</span>Education</a></li>
+      <li><a href="#interests" data-section="interests"><span class="nav-number">V</span>Interests</a></li>
+      <li><a href="#contact" data-section="contact"><span class="nav-number">VI</span>Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="page-content">
+    <div class="page-wrapper">
+
+      <!-- 1. About Me -->
+      <section class="paper-section" id="about">
+        <div class="paper">
+          <div class="paper-content">
+            <span class="section-number">I</span>
+            <h2 class="section-title">About Me</h2>
+            <div class="about-content">
+              <p class="about-text">
+                Passionate about <strong>digital transformation</strong>, I enjoy turning <strong>complex processes</strong> into <strong>simple, practical digital solutions</strong>. Over the past two years, I've worked on <strong>low-code applications</strong>, workflow automation, and data visualization to improve efficiency in manufacturing.
+              </p>
+              <p class="about-text">
+                I enjoy <strong>bridging business needs with technology</strong>, and I'm always curious about new tools and ideas that can create <strong>better user experiences</strong>.
+              </p>
+              <blockquote class="about-quote">
+                "I believe technology should feel as natural as turning a page."
+              </blockquote>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Selected Projects -->
+                  <section class="paper-section" id="projects">
+        <div class="paper-content">
+          <span class="section-number">II</span>
+          <h2 class="section-title">Selected Projects</h2>
+          <div class="image-placeholder">
+            <span>Image</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Experience -->
+                  <section class="paper-section" id="experience">
+        <div class="paper-content">
+          <span class="section-number">III</span>
+          <h2 class="section-title">Experience</h2>
+          <div class="image-placeholder">
+            <span>Image</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Education -->
+      <section class="paper-section" id="education">
+        <div class="paper">
+          <div class="paper-content">
+            <span class="section-number">IV</span>
+          <h2 class="section-title">Education</h2>
+          <p class="edu-intro">
+            An interdisciplinary background combining engineering, sustainability, and business, which later became the foundation of my digital transformation journey.
+          </p>
+          <div class="edu-timeline">
+            <!-- Item 1: CUHK -->
+            <div class="edu-item">
+              <div class="edu-dot"></div>
+              <div class="edu-body">
+                <h3 class="edu-school">City University of Hong Kong</h3>
+                <div class="edu-degree">Master of Science</div>
+                <div class="edu-focus">Energy and Environment</div>
+                <div class="edu-meta">
+                  <span class="edu-location">Hong Kong</span>
+                  <span class="edu-year">2022 — 2023</span>
+                </div>
+                <p class="edu-desc">
+                  Focused on sustainability, energy systems, and data-driven environmental analysis.
+                </p>
+              </div>
+            </div>
+
+            <!-- Item 2: Hohai University -->
+            <div class="edu-item">
+              <div class="edu-dot"></div>
+              <div class="edu-body">
+                <h3 class="edu-school">Hohai University</h3>
+                <div class="edu-degree">Bachelor of Engineering</div>
+                <div class="edu-focus">Environmental Engineering</div>
+                <div class="edu-meta">
+                  <span class="edu-location">Nanjing</span>
+                  <span class="edu-year">2016 — 2020</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Item 3: Hohai University Double Degree -->
+            <div class="edu-item">
+              <div class="edu-dot"></div>
+              <div class="edu-body">
+                <h3 class="edu-school">Hohai University</h3>
+                <div class="edu-degree">Bachelor of Management</div>
+                <div class="edu-focus">Business Administration (Double Degree)</div>
+                <div class="edu-meta">
+                  <span class="edu-location">Nanjing</span>
+                  <span class="edu-year">2016 — 2020</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Interests -->
+      <section class="paper-section" id="interests">
+        <div class="paper">
+          <div class="paper-content">
+          <span class="section-number">V</span>
+          <h2 class="section-title">Interests</h2>
+          <div class="image-placeholder">
+            <span>Image</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Contact -->
+      <section class="paper-section" id="contact">
+        <div class="paper">
+          <div class="paper-content">
+          <span class="section-number">VI</span>
+          <h2 class="section-title">Contact</h2>
+          <div class="image-placeholder">
+            <span>Image</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">Neve · 2025</footer>
+
+    </div>
+  </div>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const sideNav = document.getElementById('sideNav');
+
+    menuToggle.addEventListener('click', () => {
+      sideNav.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 900) sideNav.classList.remove('open');
+      });
+    });
+
+    const navBrush = document.getElementById('navBrush');
+    let currentActiveLink = null;
+    let brushAnimating = false;
+
+    // Track nav links for brush positioning
+    const navLinksList = document.querySelectorAll('.nav-links li a');
+
+    function moveBrushTo(linkEl) {
+      if (!linkEl || brushAnimating) return;
+      brushAnimating = true;
+
+      // Get link position relative to nav-links container
+      const ul = linkEl.parentElement;
+      const ulRect = ul.getBoundingClientRect();
+      const linkRect = linkEl.getBoundingClientRect();
+
+      const top = linkRect.top - ulRect.top;
+      const left = linkRect.left - ulRect.left;
+      const w = linkRect.width;
+      const h = linkRect.height;
+
+      // Brush extends slightly beyond text on both sides
+      const brushW = w + 24;
+      const brushH = h + 8;
+
+      // Random slight rotation
+      const rot = (Math.random() - 0.5) * 4; // -2 to +2
+
+      // Set brush position and animate
+      gsap.set(navBrush, {
+        left: left - 12,
+        top: top - 4,
+        width: brushW,
+        height: brushH,
+        scale: 0.9,
+        rotation: rot,
+        opacity: 0
+      });
+
+      gsap.to(navBrush, {
+        scale: 1.0,
+        opacity: 0.4,
+        duration: 0.45,
+        ease: 'power2.out',
+        onComplete: () => { brushAnimating = false; }
+      });
+    }
+
+    // Remove old brush when switching
+    function removeOldBrush() {
+      if (navBrush) {
+        gsap.to(navBrush, {
+          opacity: 0,
+          scale: 0.9,
+          duration: 0.2,
+          ease: 'power1.in'
+        });
+      }
+    }
+
+    // Observe nav link clicks for brush animation
+    navLinksList.forEach(link => {
+      link.addEventListener('click', () => {
+        const isActive = link.classList.contains('active');
+        // Remove old brush from previous active
+        if (currentActiveLink && !isActive) {
+          removeOldBrush();
+        }
+        if (isActive) {
+          moveBrushTo(link);
+        }
+        currentActiveLink = link;
+      });
+    });
+
+    const navBrush = document.getElementById('navBrush');
+    let currentActiveLink = null;
+    let brushAnimating = false;
+    const navLinksList = document.querySelectorAll('.nav-links li a');
+
+    function moveBrushTo(linkEl) {
+      if (!linkEl || brushAnimating) return;
+      brushAnimating = true;
+
+      const ul = linkEl.parentElement;
+      const ulRect = ul.getBoundingClientRect();
+      const linkRect = linkEl.getBoundingClientRect();
+
+      const top = linkRect.top - ulRect.top;
+      const left = linkRect.left - ulRect.left;
+      const w = linkRect.width;
+      const h = linkRect.height;
+
+      const brushW = w + 24;
+      const brushH = h + 8;
+      const rot = (Math.random() - 0.5) * 4;
+
+      gsap.set(navBrush, {
+        left: left - 12,
+        top: top - 4,
+        width: brushW,
+        height: brushH,
+        scale: 0.9,
+        rotation: rot,
+        opacity: 0
+      });
+
+      gsap.to(navBrush, {
+        scale: 1.0,
+        opacity: 0.4,
+        duration: 0.45,
+        ease: 'power2.out',
+        onComplete: () => { brushAnimating = false; }
+      });
+    }
+
+    function removeOldBrush() {
+      if (navBrush) {
+        gsap.to(navBrush, {
+          opacity: 0,
+          scale: 0.9,
+          duration: 0.2,
+          ease: 'power1.in'
+        });
+      }
+    }
+
+    navLinksList.forEach(link => {
+      link.addEventListener('click', () => {
+        if (currentActiveLink && currentActiveLink !== link) {
+          removeOldBrush();
+        }
+        moveBrushTo(link);
+        currentActiveLink = link;
+      });
+    });
+
+        const navBrush = document.getElementById('navBrush');
+    let currentActiveLink = null;
+    let brushAnimating = false;
+    const navLinksList = document.querySelectorAll('.nav-links li a');
+
+    function moveBrushTo(linkEl) {
+      if (!linkEl || brushAnimating) return;
+      brushAnimating = true;
+
+      const ul = linkEl.parentElement;
+      const ulRect = ul.getBoundingClientRect();
+      const linkRect = linkEl.getBoundingClientRect();
+
+      const top = linkRect.top - ulRect.top;
+      const left = linkRect.left - ulRect.left;
+      const w = linkRect.width;
+      const h = linkRect.height;
+
+      const brushW = w + 24;
+      const brushH = h + 8;
+      const rot = (Math.random() - 0.5) * 4;
+
+      gsap.set(navBrush, {
+        left: left - 12,
+        top: top - 4,
+        width: brushW,
+        height: brushH,
+        scale: 0.9,
+        rotation: rot,
+        opacity: 0
+      });
+
+      gsap.to(navBrush, {
+        scale: 1.0,
+        opacity: 0.4,
+        duration: 0.45,
+        ease: 'power2.out',
+        onComplete: () => { brushAnimating = false; }
+      });
+    }
+
+    function removeOldBrush() {
+      if (navBrush) {
+        gsap.to(navBrush, {
+          opacity: 0,
+          scale: 0.9,
+          duration: 0.2,
+          ease: 'power1.in'
+        });
+      }
+    }
+
+    navLinksList.forEach(link => {
+      link.addEventListener('click', () => {
+        if (currentActiveLink && currentActiveLink !== link) {
+          removeOldBrush();
+        }
+        moveBrushTo(link);
+        currentActiveLink = link;
+      });
+    });
+
+        const sections = document.querySelectorAll('section.paper-section');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    const observerOptions = {
+      root: null,
+      rootMargin: '-30% 0px -60% 0px',
+      threshold: 0
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('data-section') === id);
+          });
+        }
+      });
+    }, observerOptions);
+
+    sections.forEach(section => observer.observe(section));
+  </script>
+
+</body>
+</html>

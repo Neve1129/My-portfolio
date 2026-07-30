@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume — Neve</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink-dark:    #2c2825;
+      --ink-medium:  #5a524a;
+      --ink-light:   #8a8078;
+      --ink-faint:   #b5ada5;
+      --paper:       #f5f0e8;
+      --paper-warm:  #f2ece2;
+      --nav-width:   220px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      overflow-x: hidden;
+      width: 100vw;
+      background: #000;
+      color: var(--ink-dark);
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-weight: 300;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Video Background ─── */
+    .video-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+    .video-bg video {
+      min-width: 100%;
+      min-height: 100%;
+      width: auto; height: auto;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+    }
+
+    /* ─── Back Link ─── */
+    .back-link {
+      position: fixed;
+      top: 32px;
+      left: 32px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.5);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .back-link:hover {
+      color: rgba(255, 255, 255, 0.8);
+    }
+    .back-link svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    /* ─── Side Navigation ─── */
+    .side-nav {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--nav-width);
+      height: 100vh;
+      padding: 5rem 0 2rem 3rem;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* Translucent paper panel behind nav */
+    .side-nav::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(247, 244, 238, 0.10);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .nav-brand {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 300;
+      letter-spacing: 0.5em;
+      color: #ffffff;
+      margin-bottom: 3rem;
+      text-transform: uppercase;
+      text-shadow: 0 0.5px 1.5px rgba(0,0,0,0.15);
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .nav-links li a {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      padding: 0.45rem 0 0.45rem 1.5rem;
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+      text-decoration: none;
+      text-shadow: 0 0.5px 1.5px rgba(0,0,0,0.15);
+      transition: color 0.3s ease;
+    }
+
+    .nav-links li a .nav-num {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.55);
+      min-width: 1.2em;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links li a:hover {
+      color: #ffffff;
+    }
+    .nav-links li a:hover .nav-num {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .nav-links li a.active {
+      color: #ffffff;
+    }
+    .nav-links li a.active .nav-num {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* ─── Page Content ─── */
+    .page-content {
+      margin-left: var(--nav-width);
+      min-height: 100vh;
+      position: relative;
+      z-index: 10;
+    }
+
+    .page-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 6rem 2rem 8rem;
+    }
+
+    /* ─── Paper Section ─── */
+    .paper-section {
+      margin-bottom: 4rem;
+    }
+    .paper-section:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .paper {
+      border: 28px solid transparent;
+      border-image: url("assets/images/card.png") 110 fill / 28px / 0 stretch;
+      padding: 30px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    #about .paper,
+    #education .paper,
+    #experience .paper {
+      margin: 0;
+      padding: 34px 52px;
+      box-shadow: none;
+    }
+
+    /* ─── Skills ─── */
+    #skills .paper {
+      margin: 0;
+      padding: 28px 44px;
+      box-shadow: none;
+    }
+    #skills.paper-section {
+      margin-bottom: 6rem;
+    }
+
+    .skills-group {
+      margin-bottom: 1.2rem;
+    }
+    .skills-group:last-child {
+      margin-bottom: 0;
+    }
+    .skills-group-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--ink-light);
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .skills-group .project-tags {
+      gap: 0.5rem 0.5rem;
+    }
+
+    /* ─── Contact ─── */
+    #contact .paper {
+      margin: 0;
+      padding: 34px 52px;
+      box-shadow: none;
+    }
+    .contact-intro {
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--ink-dark);
+      margin-bottom: 0.8rem;
+    }
+    .contact-text {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--ink-dark);
+      max-width: 60ch;
+      margin-bottom: 2.5rem;
+    }
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+    .contact-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--ink-light);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+    .contact-value {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--ink-dark);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    a.contact-value:hover {
+      color: var(--ink-medium);
+    }
+
+    #projects > .paper {
+      border: 0;
+      border-image: none;
+      padding: 0;
+      box-shadow: none;
+      background: none;
+    }
+
+
+    /* ─── Paper Header (放在卡片外) ─── */
+    .paper-header {
+      margin-bottom: 1.6rem;
+      padding-left: 0.5rem;
+    }
+    /* projects 区被拉宽，标题左对齐回内容边缘 */
+    #projects .paper-header {
+      padding-left: 44px;
+    }
+
+    .section-number {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      color: var(--ink-faint);
+      display: block;
+      margin-bottom: 0.8rem;
+    }
+
+    .section-title {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--ink-dark);
+      margin-bottom: 0.8rem;
+    }
+
+    .paper-divider {
+      width: 48px;
+      height: 1px;
+      background: rgba(44, 40, 37, 0.12);
+      border: none;
+    }
+
+    /* ─── Paper Body ─── */
+    .paper-body {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.9;
+      color: var(--ink-dark);
+    }
+
+    .placeholder-text {
+      color: var(--ink-light);
+      font-style: italic;
+      opacity: 0.5;
+    }
+
+    .about-text p {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--ink-dark);
+      max-width: 65ch;
+      margin-bottom: 1rem;
+    }
+
+    .about-quote {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--ink-medium);
+      opacity: 0.75;
+      margin-top: 28px;
+      padding-left: 1rem;
+      border-left: 1px solid rgba(90, 82, 74, 0.2);
+    }
+
+    .edu-entry {
+      margin-bottom: 3rem;
+    }
+    .edu-entry:last-child {
+      margin-bottom: 0;
+    }
+    .edu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .edu-university {
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--ink-dark);
+    }
+    .edu-date {
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      margin-left: 2rem;
+    }
+    .edu-degree {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--ink-medium);
+      line-height: 1.8;
+      margin-top: 0.5rem;
+    }
+
+    .exp-entry {
+      margin-bottom: 3rem;
+    }
+    .exp-entry:last-child {
+      margin-bottom: 0;
+    }
+    .exp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .exp-company {
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--ink-dark);
+    }
+    .exp-date {
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      margin-left: 2rem;
+    }
+    .exp-role {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--ink-dark);
+      margin-top: 0.5rem;
+    }
+    .exp-subtitle {
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--ink-faint);
+      margin-bottom: 1.5rem;
+    }
+
+    .exp-former {
+      font-size: 0.82rem;
+      font-style: italic;
+      color: var(--ink-medium);
+      opacity: 0.65;
+      margin-top: 0.1rem;
+      margin-bottom: 0.3rem;
+    }
+    .exp-area {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink-light);
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+    .exp-divider {
+      width: 48px;
+      height: 1px;
+      background: rgba(138, 128, 120, 0.35);
+      border: none;
+      margin-bottom: 1rem;
+    }
+    .exp-desc {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--ink-dark);
+      max-width: 65ch;
+    }
+    .exp-block {
+      margin-bottom: 2.2rem;
+    }
+    .exp-block:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ─── Projects (横排 左图右文) ─── */
+    /* 让 projects section 突破 780px wrapper 宽度 */
+    #projects {
+      width: calc(100vw - var(--nav-width) - 4rem);
+      max-width: 1180px;
+      margin-left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .project-card {
+      display: flex;
+      gap: 3rem;
+      align-items: flex-start;
+      margin-bottom: 4rem;
+      padding: 44px;
+      border: 28px solid transparent;
+      border-image: url("assets/images/card.png") 110 fill / 28px / 0 stretch;
+    }
+    .project-card:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 左列: 图片 + 标题 + 时间 */
+    .project-left {
+      flex: 0 0 56%;
+    }
+    .project-left {
+      text-align: center;
+    }
+    /* 所有卡：左列内容垂直居中，避免下方大量空白 */
+    .project-card {
+      align-items: center;
+    }
+    .project-left .project-title {
+      margin-top: 1.2rem;
+    }
+
+    .project-image {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .project-image img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 400ms ease;
+    }
+    .project-image .img-watercolor {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 1;
+      z-index: 1;
+      transition: opacity 500ms ease;
+    }
+    .project-image .img-screenshot {
+      position: relative;
+      opacity: 0;
+      z-index: 2;
+      width: auto;
+      height: auto;
+      max-width: 92%;
+      max-height: 92%;
+      object-fit: contain;
+      margin: auto;
+      background: #f8f6f1;
+      transition: opacity 500ms ease;
+    }
+    .project-image:hover .img-watercolor {
+      opacity: 0.35;
+    }
+    .project-image:hover .img-screenshot {
+      opacity: 1;
+    }
+    .project-image-label {
+      display: inline-block;
+      margin-top: 0.9rem;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-medium);
+      background: rgba(245, 240, 232, 0.7);
+      border: 1px solid rgba(181, 173, 165, 0.3);
+      padding: 5px 14px;
+      border-radius: 999px;
+      opacity: 0.95;
+      transition: opacity 400ms ease;
+      pointer-events: none;
+      animation: labelPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes labelPulse {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-3px); }
+    }
+    .project-badge {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      color: var(--ink-medium);
+      text-transform: uppercase;
+      background: rgba(245, 240, 232, 0.75);
+      backdrop-filter: blur(4px);
+      padding: 4px 10px;
+      border-radius: 6px;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 400ms ease;
+      pointer-events: none;
+    }
+    .project-image:hover .project-badge {
+      opacity: 1;
+    }
+
+    .project-info {
+      flex: 1;
+      min-width: 0;
+      padding-top: 0.2rem;
+    }
+    .project-title {
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--ink-dark);
+      margin-bottom: 0.3rem;
+    }
+    .project-date {
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--ink-faint);
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+    .project-desc {
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--ink-dark);
+      margin-bottom: 1.2rem;
+    }
+    .project-impact {
+      margin-bottom: 1.2rem;
+    }
+    .project-impact-item {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--ink-dark);
+      line-height: 1.5;
+      margin-bottom: 0.25rem;
+    }
+    .project-highlights {
+      margin-bottom: 1.2rem;
+    }
+    .project-highlights-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--ink-light);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .project-highlights ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .project-highlights li {
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--ink-medium);
+      line-height: 1.6;
+      padding-left: 1rem;
+      position: relative;
+      margin-bottom: 0.15rem;
+    }
+    .project-highlights li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+    }
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .project-tag {
+      font-size: 0.75rem;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--ink-light);
+      background: rgba(245, 240, 232, 0.7);
+      padding: 0.25rem 0.65rem;
+      border-radius: 3px;
+      border: 1px solid rgba(181, 173, 165, 0.2);
+    }
+
+    /* 中屏收窄内容宽度，避免贴边 */
+    @media (max-width: 1100px) {
+      #projects {
+        width: calc(100% + 4rem);
+        margin-left: -2rem;
+        transform: none;
+      }
+    }
+
+    /* 窄屏自动回落成竖排 */
+    @media (max-width: 820px) {
+      #projects {
+        width: 100%;
+        margin-left: 0;
+        transform: none;
+      }
+      .project-card {
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .project-left {
+        flex: none;
+        width: 100%;
+      }
+    }
+
+
+    /* ─── Interests ─── */
+    #interests .paper {
+      margin: 0;
+      padding: 28px 44px;
+      box-shadow: none;
+    }
+    .interest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem 1.5rem;
+      justify-items: center;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .interest-item {
+      width: 130px;
+      text-align: center;
+    }
+    .interest-image {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+    }
+    .interest-image .img-watercolor {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 1;
+      z-index: 1;
+      transition: opacity 500ms ease;
+    }
+    .interest-image .img-screenshot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      z-index: 2;
+      transition: opacity 500ms ease;
+    }
+    .interest-image:hover .img-watercolor { opacity: 0; }
+    .interest-image:hover .img-screenshot { opacity: 1; }
+    .interest-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(181, 173, 165, 0.18);
+      border: 1px dashed rgba(138, 128, 120, 0.4);
+      cursor: default;
+    }
+    .placeholder-letter {
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--ink-faint);
+      letter-spacing: 0;
+    }
+    .interest-name {
+      margin-top: 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      color: var(--ink-medium);
+    }
+    .interest-note {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.92rem;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--ink-medium);
+      opacity: 0.8;
+    }
+    @media (max-width: 560px) {
+      .interest-grid {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 320px;
+      }
+      .interest-item, .interest-image { width: 110px; }
+      .interest-image { height: 110px; }
+    }
+
+
+    /* ─── Footer ─── */
+    .page-footer {
+      text-align: center;
+      padding: 2rem 0 1rem;
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ─── Mobile Menu Toggle ─── */
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 300;
+      width: 40px;
+      height: 40px;
+      background: var(--paper);
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+    .menu-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--ink-medium);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      :root { --nav-width: 0px; }
+
+      .side-nav {
+        transform: translateX(-100%);
+        transition: transform 0.35s ease;
+        background: rgba(0, 0, 0, 0.9);
+      }
+      .side-nav.open {
+        transform: translateX(0);
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+
+      .back-link {
+        left: 1.5rem;
+      }
+
+      .page-content {
+        margin-left: 0;
+      }
+
+      .page-wrapper {
+        padding: 5rem 1rem 4rem;
+      }
+
+      .paper {
+        padding: 32px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .paper {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Video background -->
+  <div class="video-bg">
+    <video autoplay muted loop playsinline>
+      <source src="background.mov" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- Back to home -->
+  <a href="index.html" class="back-link">
+    <svg viewBox="0 0 24 24">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+    Home
+  </a>
+
+  <!-- Mobile menu toggle -->
+  <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+    <svg viewBox="0 0 24 24">
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+
+  <!-- Side Navigation -->
+  <nav class="side-nav" id="sideNav">
+    <div class="nav-brand">Neve</div>
+    <ul class="nav-links">
+      <li><a href="#about" data-section="about"><span class="nav-num">I</span>About Me</a></li>
+      <li><a href="#education" data-section="education"><span class="nav-num">II</span>Education</a></li>
+      <li><a href="#experience" data-section="experience"><span class="nav-num">III</span>Experience</a></li>
+      <li><a href="#projects" data-section="projects"><span class="nav-num">IV</span>Projects</a></li>
+      <li><a href="#skills" data-section="skills"><span class="nav-num">V</span>Skills</a></li>
+      <li><a href="#interests" data-section="interests"><span class="nav-num">VI</span>Interests</a></li>
+      <li><a href="#contact" data-section="contact"><span class="nav-num">VII</span>Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="page-content">
+    <div class="page-wrapper">
+
+      <!-- 1. About Me -->
+      <section class="paper-section" id="about">
+        <header class="paper-header">
+          <span class="section-number">I</span>
+          <h2 class="section-title">About Me</h2>
+          <hr class="paper-divider">
+        </header>
+        <article class="paper">
+          <div class="paper-body">
+            <p class="about-text">Passionate about <strong>digital transformation</strong>, I enjoy turning <strong>complex processes</strong> into <strong>simple, practical digital solutions</strong>.</p>
+            <p class="about-text">Over the past two years, I've worked on <strong>low-code applications</strong>, workflow automation, and data visualization to improve efficiency in manufacturing.</p>
+            <p class="about-text">I enjoy <strong>bridging business needs with technology</strong>, and I'm always curious about new tools and ideas that create <strong>better user experiences</strong>.</p>
+            <blockquote class="about-quote">"I believe technology should feel as natural as turning a page."</blockquote>
+          </div>
+        </article>
+      </section>
+
+      <!-- 2. Education -->
+      <section class="paper-section" id="education">
+        <header class="paper-header">
+          <span class="section-number">II</span>
+          <h2 class="section-title">Education</h2>
+          <hr class="paper-divider">
+        </header>
+        <article class="paper">
+          <div class="paper-body">
+            <div class="edu-entry">
+              <div class="edu-row">
+                <span class="edu-university">City University of Hong Kong</span>
+                <span class="edu-date">Aug 2022 – Oct 2023</span>
+              </div>
+              <div class="edu-degree">Master of Science in Energy and Environment</div>
+            </div>
+            <div class="edu-entry">
+              <div class="edu-row">
+                <span class="edu-university">Hohai University</span>
+                <span class="edu-date">Sep 2016 – Jun 2020</span>
+              </div>
+              <div class="edu-degree">B.Eng. in Environmental Engineering<br>
+              B.Mgt. in Business Administration</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3. Experience -->
+      <section class="paper-section" id="experience">
+        <header class="paper-header">
+          <span class="section-number">III</span>
+          <h2 class="section-title">Experience</h2>
+          <hr class="paper-divider">
+        </header>
+        <article class="paper">
+          <div class="paper-body">
+            <div class="exp-entry">
+              <div class="exp-row">
+                <span class="exp-company">AUMOVIO Automotive Systems (Shanghai)</span>
+                <span class="exp-date">Aug 2023 – Present</span>
+              </div>
+              <div class="exp-former">Former Continental Group</div>
+              <div class="exp-role">ESH Engineer / I4.0 PM</div>
+
+              <div class="exp-block">
+                <div class="exp-area">Digital Transformation</div>
+                <hr class="exp-divider">
+                <p class="exp-desc">Leading digital initiatives through <strong>low-code development</strong>, <strong>workflow automation</strong>, and <strong>AI- driven approaches</strong> to simplify manufacturing operations and improve decision-making.</p>
+              </div>
+
+              <div class="exp-block">
+                <div class="exp-area">ESH Operations</div>
+                <hr class="exp-divider">
+                <p class="exp-desc">Overseeing <strong>end-to-end ESH operations</strong> to ensure safe and compliant manufacturing.</p>
+              </div>
+
+              <div class="exp-block">
+                <div class="exp-area">Sustainability &amp; Compliance</div>
+                <hr class="exp-divider">
+                <p class="exp-desc">Supporting <strong>ESG reporting</strong>, <strong>REACH compliance</strong>, and <strong>customer sustainability programs</strong> through structured governance and cross-functional collaboration.</p>
+              </div>
+
+              <div class="exp-block">
+                <div class="exp-area">Training &amp; Communication</div>
+                <hr class="exp-divider">
+                <p class="exp-desc">Developing <strong>digital training</strong>, <strong>internal communications</strong>, and <strong>employee engagement</strong> programs to strengthen safety culture and accelerate digital adoption.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 4. Projects -->
+      <section class="paper-section" id="projects">
+        <header class="paper-header">
+          <span class="section-number">IV</span>
+          <h2 class="section-title">Projects</h2>
+          <hr class="paper-divider">
+        </header>
+        <article class="paper">
+          <div class="paper-body">
+
+            
+
+            <div class="project-card">
+              <div class="project-left">
+                <div class="project-image">
+                  <img src="assets/images/risk-management-watercolor.webp.png" alt="Risk Management Watercolor" class="img-watercolor">
+                  <img src="assets/images/risk-management-ui.webp.png" alt="Risk Management Interface" class="img-screenshot">
+                  <span class="project-badge">Actual System</span>
+                </div>
+                <div class="project-title">Closed-loop Risk Management System</div>
+                <div class="project-date">Jul 2024 – Present</div>
+              </div>
+              <div class="project-info">
+                <div class="project-impact">
+                  <div class="project-impact-item">100% Issue Closure Rate</div>
+                  <div class="project-impact-item">30% Faster Resolution</div>
+                </div>
+                <p class="project-desc">Designed and developed a risk management platform covering reporting, investigation, escalation, tracking, and validation. Originally built on Mendix, now being rebuilt with Vue 3 + VXE-Table following a technology-stack migration, with AI-assisted scaffolding via Claude.</p>
+                <div class="project-highlights">
+                  <div class="project-highlights-label">Highlights</div>
+                  <ul>
+                  <li>Mendix to Vue 3 Migration</li>
+                  <li>Oracle Database Design &amp; API Development</li>
+                  <li>AI-assisted Development</li>
+                  </ul>
+                </div>
+                <div class="project-tags">
+                <span class="project-tag">Vue 3</span>
+                <span class="project-tag">VXE-Table</span>
+                <span class="project-tag">Oracle</span>
+                <span class="project-tag">API</span>
+                <span class="project-tag">Mendix</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card">
+              <div class="project-left">
+                <div class="project-image">
+                  <img src="assets/images/bi-dashboard-watercolor.webp.png" alt="BI Dashboard Watercolor" class="img-watercolor">
+                  <img src="assets/images/bi-dashboard-ui.webp.png" alt="BI Dashboard Interface" class="img-screenshot">
+                  <span class="project-badge">Actual System</span>
+                </div>
+                <div class="project-title">Operational BI Dashboard</div>
+                <div class="project-date">Oct 2023 – Present</div>
+              </div>
+              <div class="project-info">
+                <div class="project-impact">
+                  <div class="project-impact-item">Real-time KPI Visibility</div>
+                  <div class="project-impact-item">Sustainability Reporting Support</div>
+                </div>
+                <p class="project-desc">Built Power BI dashboards integrating operational KPIs with live Mendix / Safety / Waste data to support real-time monitoring and management decision-making.</p>
+                <div class="project-highlights">
+                  <div class="project-highlights-label">Highlights</div>
+                  <ul>
+                  <li>Executive Dashboards</li>
+                  <li>Data Visualization</li>
+                  <li>Live Data Integration</li>
+                  </ul>
+                </div>
+                <div class="project-tags">
+                <span class="project-tag">Power BI</span>
+                <span class="project-tag">REST API</span>
+                <span class="project-tag">JSON</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card">
+              <div class="project-left">
+                <div class="project-image">
+                  <img src="assets/images/sharepoint-watercolor.webp.png" alt="SharePoint Watercolor" class="img-watercolor">
+                  <img src="assets/images/sharepoint-ui.webp.png" alt="SharePoint Interface" class="img-screenshot">
+                  <span class="project-badge">Actual System</span>
+                </div>
+                <div class="project-title">Enterprise Portal &amp; Workflow Automation</div>
+                <div class="project-date">Sep 2024 – Apr 2025</div>
+              </div>
+              <div class="project-info">
+                <div class="project-impact">
+                  <div class="project-impact-item">20% Less Manual Processing</div>
+                  <div class="project-impact-item">Improved Workflow Efficiency</div>
+                </div>
+                <p class="project-desc">Developed a SharePoint portal integrated with Power Apps and Power Automate to digitize routine ESH workflows and centralize operational information.</p>
+                <div class="project-highlights">
+                  <div class="project-highlights-label">Highlights</div>
+                  <ul>
+                  <li>Workflow Automation</li>
+                  <li>Enterprise Portal Design</li>
+                  <li>Information Centralization</li>
+                  </ul>
+                </div>
+                <div class="project-tags">
+                <span class="project-tag">SharePoint</span>
+                <span class="project-tag">Power Apps</span>
+                <span class="project-tag">Power Automate</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card">
+              <div class="project-left">
+                <div class="project-image">
+                  <img src="assets/images/training-ecosystem-watercolor.webp.png" alt="Digital Training Watercolor" class="img-watercolor">
+                  <img src="assets/images/training-ecosystem.webp.png" alt="Digital Training Interface" class="img-screenshot">
+                  <span class="project-badge">Actual System</span>
+                </div>
+                <div class="project-title">Digital Training Ecosystem</div>
+                <div class="project-date">Feb 2026 – Present</div>
+              </div>
+              <div class="project-info">
+                <div class="project-impact">
+                  <div class="project-impact-item">100% Training Completion</div>
+                  <div class="project-impact-item">Full Workforce Coverage</div>
+                </div>
+                <p class="project-desc">Built a dual-track digital training ecosystem for office and production employees, enabling standardized learning, assessments, and training management.</p>
+                <div class="project-highlights">
+                  <div class="project-highlights-label">Highlights</div>
+                  <ul>
+                  <li>Dual-track Training Design</li>
+                  <li>Assessment Automation</li>
+                  <li>Scalable Learning Platform</li>
+                  </ul>
+                </div>
+                <div class="project-tags">
+                <span class="project-tag">Video Editing</span>
+                <span class="project-tag">CapCut</span>
+                <span class="project-tag">Camtasia</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </article>
+      </section>
+
+      <!-- 5. Skills -->
+      <section class="paper-section" id="skills">
+        <header class="paper-header">
+          <span class="section-number">V</span>
+          <h2 class="section-title">Skills</h2>
+          <hr class="paper-divider">
+        </header>
+        <article class="paper">
+          <div class="paper-body">
+
+            <div class="skills-group">
+              <div class="skills-group-label">Digital Platforms</div>
+              <div class="project-tags">
+                <span class="project-tag">Mendix</span>
+                <span class="project-tag">SharePoint</span>
+                <span class="project-tag">Power Platform</span>
+              </div>
+            </div>
+
+            <div class="skills-group">
+              <div class="skills-group-label">AI &amp; Automation</div>
+              <div class="project-tags">
+                <span class="project-tag">No-code AI Agents</span>
+                <span class="project-tag">Vibe Coding</span>
+                <span class="project-tag">Prompt Engineering</span>
+              </div>
+            </div>
+
+            <div class="skills-group">
+              <div class="skills-group-label">Data &amp; Integration</div>
+              <div class="project-tags">
+                <span class="project-tag">API</span>
+                <span class="project-tag">JSON</span>
+                <span class="project-tag">SQL</span>
+                <span class="project-tag">Excel</span>
+              </div>
+            </div>
+
+            <div class="skills-group">
+              <div class="skills-group-label">ESH &amp; Sustainability</div>
+              <div class="project-tags">
+                <span class="project-tag">Compliance</span>
+                <span class="project-tag">ESG</span>
+              </div>
+            </div>
+
+            <div class="skills-group">
+              <div class="skills-group-label">Multimedia</div>
+              <div class="project-tags">
+                <span class="project-tag">Video Editing</span>
+                <span class="project-tag">CapCut</span>
+                <span class="project-tag">Camtasia</span>
+              </div>
+            </div>
+
+            <div class="skills-group">
+              <div class="skills-group-label">Languages</div>
+              <div class="project-tags">
+                <span class="project-tag">Chinese (Native)</span>
+                <span class="project-tag">English (Professional)</span>
+              </div>
+            </div>
+
+          </div>
+        </article>
+      </section>
+
+      <!-- 6. Interests -->
+      <section class="paper-section" id="interests">
+        <header class="paper-header">
+          <span class="section-number">VI</span>
+          <h2 class="section-title">Interests</h2>
+          <hr class="paper-divider">
+        </header>
+        <article class="paper">
+          <div class="paper-body">
+            <div class="interest-grid">
+
+              <div class="interest-item">
+                <div class="interest-image">
+                  <img src="assets/images/icons/dance-icon.png" alt="Dance" class="img-watercolor">
+                  <img src="assets/images/photos/dance.jpeg" alt="Dance photo" class="img-screenshot">
+                </div>
+                <div class="interest-name">Dance</div>
+              </div>
+
+              <div class="interest-item">
+                <div class="interest-image">
+                  <img src="assets/images/icons/diving-icon.png" alt="Diving" class="img-watercolor">
+                  <img src="assets/images/photos/diving.png" alt="Diving photo" class="img-screenshot">
+                </div>
+                <div class="interest-name">Diving</div>
+              </div>
+
+              <div class="interest-item">
+                <div class="interest-image">
+                  <img src="assets/images/icons/crochet-icon.png" alt="Crochet" class="img-watercolor">
+                  <img src="assets/images/photos/crochet.jpg" alt="Crochet photo" class="img-screenshot">
+                </div>
+                <div class="interest-name">Crochet</div>
+              </div>
+
+              <div class="interest-item">
+                <div class="interest-image">
+                  <img src="assets/images/icons/painting-icon.png" alt="Painting" class="img-watercolor">
+                  <img src="assets/images/photos/paint.JPG" alt="Painting photo" class="img-screenshot">
+                </div>
+                <div class="interest-name">Painting</div>
+              </div>
+
+              <div class="interest-item">
+                <div class="interest-image">
+                  <img src="assets/images/icons/travel-icon.png" alt="Travel" class="img-watercolor">
+                  <img src="assets/images/photos/travel.jpg" alt="Travel photo" class="img-screenshot">
+                </div>
+                <div class="interest-name">Solo Trip</div>
+              </div>
+
+              <div class="interest-item">
+                <div class="interest-image">
+                  <img src="assets/images/icons/guitar-icon.png" alt="Guitar" class="img-watercolor">
+                  <img src="assets/images/photos/guitar.jpg" alt="Guitar photo" class="img-screenshot">
+                </div>
+                <div class="interest-name">Guitar</div>
+              </div>
+
+            </div>
+            <p class="interest-note">Always curious, always exploring.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- 7. Contact -->
+      <section class="paper-section" id="contact">
+        <header class="paper-header">
+          <span class="section-number">VI</span>
+          <h2 class="section-title">Contact</h2>
+          <hr class="paper-divider">
+        </header>
+        <article class="paper">
+          <div class="paper-body">
+            <p class="contact-intro">Let's build something meaningful together.</p>
+            <p class="contact-text">I'm always interested in discussing <strong>digital transformation</strong>, <strong>sustainability</strong>, <strong>manufacturing innovation</strong>, and new opportunities.</p>
+
+            <div class="contact-list">
+              <div class="contact-item">
+                <div class="contact-label">Email</div>
+                <a class="contact-value" href="mailto:@outlook.com">neve.zhu@outlook.com</a>
+              </div>
+              <div class="contact-item">
+                <div class="contact-label">LinkedIn</div>
+                <a class="contact-value" href="https://linkedin.com/in/xxxx" target="_blank" rel="noopener">linkedin.com/in/xuewei-zhu-79a70a400</a>
+              </div>
+              <div class="contact-item">
+                <div class="contact-label">GitHub</div>
+                <a class="contact-value" href="#" target="_blank" rel="noopener">https://neve1129.github.io</a>
+              </div>
+              <div class="contact-item">
+                <div class="contact-label">Location</div>
+                <span class="contact-value">Shanghai, China</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+   <script>
+    // 刷新时不恢复上次滚动位置，始终从顶部开始
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const sideNav = document.getElementById('sideNav');
+
+    menuToggle.addEventListener('click', () => {
+      sideNav.classList.toggle('open');
+    });
+
+    window.addEventListener('load', () => { ScrollTrigger.refresh(); });
+
+    // Close mobile nav on link click
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 900) {
+          sideNav.classList.remove('open');
+        }
+      });
+    });
+
+    // Active section tracking via IntersectionObserver
+    const sections = document.querySelectorAll('section.paper-section');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    const observerOptions = {
+      root: null,
+      rootMargin: '-30% 0px -60% 0px',
+      threshold: 0
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(link => {
+            const isActive = link.getAttribute('data-section') === id;
+            link.classList.toggle('active', isActive);
+          });
+        }
+      });
+    }, observerOptions);
+
+    sections.forEach(section => observer.observe(section));
+
+    // ─── Wind flutter effect on paper cards ───
+    gsap.registerPlugin(ScrollTrigger);
+
+    // About, Education, Experience, Skills, Contact 的纸卡
+    const paperCards = document.querySelectorAll('#about .paper, #education .paper, #experience .paper, #skills .paper, #interests .paper, #contact .paper');
+    // 每张 Project 卡片单独动
+    const projectCards = document.querySelectorAll('.project-card');
+
+    [...paperCards, ...projectCards].forEach(card => {
+      ScrollTrigger.create({
+        trigger: card,
+        start: 'top 85%',
+        end: 'bottom 15%',
+        onEnter: () => startFlutter(card),
+        onEnterBack: () => startFlutter(card),
+        onLeave: () => stopFlutter(card),
+        onLeaveBack: () => stopFlutter(card),
+      });
+    });
+
+    function startFlutter(el) {
+      if (el._flutter) return;
+      gsap.set(el, { transformOrigin: '50% 50%', force3D: false });
+      const tl = gsap.timeline({ repeat: -1, yoyo: true });
+      tl.to(el, { y: -3, rotation: 0.8, duration: 2, ease: 'sine.inOut' }, 0)
+        .to(el, { y: -5, rotation: -0.6, duration: 2.5, ease: 'sine.inOut' }, 1.5)
+        .to(el, { y: -2, rotation: 0.4, duration: 2, ease: 'sine.inOut' }, 3);
+      el._flutter = tl;
+    }
+
+    function stopFlutter(el) {
+      if (el._flutter) {
+        el._flutter.kill();
+        el._flutter = null;
+        gsap.to(el, { y: 0, rotation: 0, duration: 0.5, ease: 'sine.out' });
+      }
+    }
+
+    // ─── Interests: preview flash on scroll into view ───
+    const interestImages = document.querySelectorAll('#interests .interest-image');
+
+    ScrollTrigger.create({
+      trigger: '#interests',
+      start: 'top 75%',
+      once: true,
+      onEnter: () => {
+        let i = 0;
+        interestImages.forEach(box => {
+          const water = box.querySelector('.img-watercolor');
+          const real  = box.querySelector('.img-screenshot');
+          if (!water || !real) return;   // 跳过占位块
+
+          const delay = i * 0.18;
+          i++;
+
+          const tl = gsap.timeline({
+            delay,
+            onComplete: () => {
+              gsap.set([water, real], { clearProps: 'opacity' });
+            }
+          });
+          tl.to(water, { opacity: 0, duration: 0.35, ease: 'power2.inOut' }, 0)
+            .to(real,  { opacity: 1, duration: 0.35, ease: 'power2.inOut' }, 0)
+            .to({}, { duration: 0.55 })                                    // 停留
+            .to(water, { opacity: 1, duration: 0.45, ease: 'power2.inOut' })
+            .to(real,  { opacity: 0, duration: 0.45, ease: 'power2.inOut' }, '<');
+        });
+      }
+    });
+
+
+    // ─── Projects: each image flashes when IT scrolls into view ───
+    document.querySelectorAll('#projects .project-image').forEach(box => {
+      const water = box.querySelector('.img-watercolor');
+      const real  = box.querySelector('.img-screenshot');
+      if (!water || !real) return;
+
+      ScrollTrigger.create({
+        trigger: box,
+        start: 'top 80%',
+        once: true,
+        onEnter: () => {
+          const tl = gsap.timeline({
+            onComplete: () => { gsap.set([water, real], { clearProps: 'opacity' }); }
+          });
+          tl.to(water, { opacity: 0.35, duration: 0.4, ease: 'power2.inOut' }, 0)
+            .to(real,  { opacity: 1,    duration: 0.4, ease: 'power2.inOut' }, 0)
+            .to({}, { duration: 0.7 })
+            .to(water, { opacity: 1, duration: 0.5, ease: 'power2.inOut' })
+            .to(real,  { opacity: 0, duration: 0.5, ease: 'power2.inOut' }, '<');
+        }
+      });
+    });
+
+  </script>
+
+</body>
+</html>

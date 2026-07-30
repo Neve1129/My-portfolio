@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的个人主页</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+    .video-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+    .video-bg video {
+      min-width: 100%;
+      min-height: 100%;
+      width: auto; height: auto;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+    }
+    .main-content {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+    .title {
+      color: #fff;
+      font-size: 3rem;
+      font-weight: 300;
+      letter-spacing: 0.5em;
+      margin-bottom: 3rem;
+      text-transform: uppercase;
+      opacity: 0.95;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.8s ease;
+    }
+    .title.fading { opacity: 0; }
+    .portrait-container {
+      position: relative;
+      width: 320px;
+      height: 420px;
+      cursor: pointer;
+    }
+    .portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      filter: drop-shadow(0 10px 40px rgba(0, 0, 0, 0.4));
+    }
+    .hint {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      z-index: 2;
+      transition: opacity 0.5s ease;
+    }
+    .hint.hidden { opacity: 0; }
+    @media (max-width: 768px) {
+      .title { font-size: 1.8rem; letter-spacing: 0.3em; margin-bottom: 2rem; }
+      .portrait-container { width: 220px; height: 290px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="video-bg">
+    <video autoplay muted loop playsinline>
+      <source src="background.mov" type="video/mp4">
+    </video>
+  </div>
+  <div class="main-content">
+    <h1 class="title">Neve</h1>
+    <div class="portrait-container" id="portraitContainer">
+      <img
+        src="portrait-watercolor.PNG"
+        alt="水彩肖像"
+        class="portrait-img"
+        id="portraitImg"
+      />
+    </div>
+  </div>
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    const container = document.getElementById('portraitContainer');
+    const portraitImg = document.getElementById('portraitImg');
+    const hint = document.getElementById('hint');
+    const titleEl = document.querySelector('.title');
+    let transitionLocked = false;
+    let hoverTl = null;
+
+    function startHover() {
+      if (hoverTl) { hoverTl.kill(); hoverTl = null; }
+      hoverTl = gsap.timeline({ repeat: -1, yoyo: true });
+      hoverTl
+        .to(container, { y: -3, rotation: 1, duration: 2, ease: 'sine.inOut' }, 0)
+        .to(portraitImg, { scale: 1.015, duration: 2, ease: 'sine.inOut' }, 0)
+        .to(container, { y: -5, rotation: -1, duration: 2.5, ease: 'sine.inOut' }, 1)
+        .to(portraitImg, { scale: 1.02, duration: 2.5, ease: 'sine.inOut' }, 1)
+        .to(container, { y: -2, rotation: 0.5, duration: 2, ease: 'sine.inOut' }, 2)
+        .to(portraitImg, { scale: 1.01, duration: 2, ease: 'sine.inOut' }, 2);
+    }
+
+    function stopHover() {
+      if (hoverTl) { hoverTl.kill(); hoverTl = null; }
+      gsap.set(container, { clearProps: 'y,rotation' });
+      gsap.set(portraitImg, { clearProps: 'scale,rotation' });
+    }
+
+    container.addEventListener('mouseenter', () => {
+      if (!transitionLocked) startHover();
+      if (hint) hint.classList.add('hidden');
+      titleEl.classList.add('fading');
+    });
+
+    container.addEventListener('mouseleave', () => {
+      if (!transitionLocked) stopHover();
+      titleEl.classList.remove('fading');
+      if (hint) hint.classList.remove('hidden');
+    });
+
+    container.addEventListener('click', () => {
+      if (transitionLocked) return;
+      transitionLocked = true;
+      stopHover();
+      if (hint) hint.classList.add('hidden');
+      titleEl.classList.add('fading');
+
+      const tl = gsap.timeline({
+        onComplete: () => { window.location.href = 'resume.html'; }
+      });
+
+      // Brief pause before focus
+      tl.to({}, { duration: 0.1 }, 'start');
+
+      // Stage 1 — Focus: gentle scale up to 1.2x with subtle 3D wobble
+      tl.to(portraitImg, {
+        scale: 1.2,
+        duration: 0.4,
+        ease: 'power2.inOut'
+      }, 'focus');
+
+      tl.to(container, {
+        rotateX: 3,
+        rotateY: -2,
+        rotateZ: 1.5,
+        duration: 0.4,
+        ease: 'power2.inOut'
+      }, 'focus');
+
+      // Stage 2 — Anticipation: hold for 100ms
+      tl.to({}, { duration: 0.1 }, 'focus+=0.4');
+
+      // Stage 3 — Lift Off: paper rises slightly, corners lift
+      tl.to(container, {
+        y: -20,
+        rotateX: 5,
+        rotateY: -3,
+        rotateZ: 2,
+        duration: 0.4,
+        ease: 'power2.out'
+      }, 'lift');
+
+      // Stage 4 — Flight: curved drift toward lower-left
+      tl.to(container, {
+        x: -(window.innerWidth * 0.7),
+        y: 100,
+        duration: 1.8,
+        ease: 'power1.inOut'
+      }, 'flight');
+
+      // Continuous subtle 3D twist during flight
+      tl.to(container, {
+        rotateX: -3,
+        rotateY: 4,
+        rotateZ: -2,
+        duration: 1.8,
+        ease: 'sine.inOut'
+      }, 'flight');
+
+      // Gentle rotation sway
+      tl.to(container, {
+        rotation: 2,
+        duration: 0.6,
+        ease: 'sine.inOut'
+      }, 'flight');
+      tl.to(container, {
+        rotation: -1.5,
+        duration: 0.7,
+        ease: 'sine.inOut'
+      }, 'flight+=0.6');
+      tl.to(container, {
+        rotation: 1,
+        duration: 0.5,
+        ease: 'sine.inOut'
+      }, 'flight+=1.3');
+
+      // Vertical breathing during flight
+      tl.to(container, {
+        y: '-=15',
+        duration: 0.7,
+        ease: 'sine.inOut'
+      }, 'flight');
+      tl.to(container, {
+        y: '+=10',
+        duration: 0.8,
+        ease: 'sine.inOut'
+      }, 'flight+=0.7');
+
+      // Inner image — scale gradually shrinks
+      tl.to(portraitImg, {
+        scale: 0.75,
+        duration: 1.6,
+        ease: 'sine.inOut'
+      }, 'flight');
+
+      // Inner image — subtle counter-rotation
+      tl.to(portraitImg, {
+        rotation: -2,
+        duration: 0.7,
+        ease: 'sine.inOut'
+      }, 'flight');
+      tl.to(portraitImg, {
+        rotation: 1.5,
+        duration: 0.6,
+        ease: 'sine.inOut'
+      }, 'flight+=0.7');
+      tl.to(portraitImg, {
+        rotation: 0,
+        duration: 0.5,
+        ease: 'sine.inOut'
+      }, 'flight+=1.3');
+
+      // Quick fade as paper exits viewport
+      tl.to(container, {
+        opacity: 0,
+        duration: 0.2,
+        ease: 'power1.in'
+      }, 'flight+=1.6');
+    });
+  </script>
+</body>
+</html>
